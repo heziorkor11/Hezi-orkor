@@ -3,8 +3,15 @@ import { HoursWidget } from "@/components/hours-widget";
 import { brand } from "@/lib/brand";
 import { legalNav } from "@/lib/legal";
 import { isHiddenCategory } from "@/lib/display-taxonomy";
+import { useCatalogOverlayRev } from "@/components/catalog-overlay-sync";
+
+const FOOTER_CATEGORY_LINKS: { id: string; name: string }[] = [
+  { id: "lights", name: "פנס ראשי" },
+  { id: "brakes", name: "בלמים" },
+];
 
 export function SiteFooter() {
+  useCatalogOverlayRev();
   return (
     <footer className="mt-10 border-t border-white/10 bg-[#121212] px-7 py-10 text-white/70">
       <div className="mx-auto grid max-w-[1180px] grid-cols-1 gap-8 md:grid-cols-[2fr_1fr_1fr_1fr]">
@@ -38,18 +45,13 @@ export function SiteFooter() {
               בורר רכב
             </Link>
           </p>
-          {!isHiddenCategory("lights") ? (
-            <p className="mt-1">
-              <Link to="/results" search={{ category: "lights" }} className="hover:text-white">
-                פנס ראשי
+          {FOOTER_CATEGORY_LINKS.filter((c) => !isHiddenCategory(c.id)).map((c) => (
+            <p key={c.id} className="mt-1">
+              <Link to="/results" search={{ category: c.id }} className="hover:text-white">
+                {c.name}
               </Link>
             </p>
-          ) : null}
-          <p className="mt-1">
-            <Link to="/results" search={{ category: "brakes" }} className="hover:text-white">
-              בלמים
-            </Link>
-          </p>
+          ))}
           <p className="mt-1">
             <Link to="/cart" className="hover:text-white">
               רשימת הצעה

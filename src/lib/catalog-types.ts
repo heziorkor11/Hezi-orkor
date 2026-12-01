@@ -1,5 +1,5 @@
 import { brand } from "@/lib/brand";
-import { displayCategories, isHiddenCategory } from "@/lib/display-taxonomy";
+import { isHiddenCategory } from "@/lib/display-taxonomy";
 import catalogManifest from "../../public/catalog/manifest.json";
 export type VehicleFitment = {
   make: string;
@@ -192,8 +192,7 @@ export function typeFromCategory(category?: string): PartTypeId {
   return CATEGORY_TYPE[category] || "general";
 }
 
-export const categories: {id:string;name:string}[] = displayCategories;
-export const visibleCategories = categories.filter((c) => c.id !== "workshop-packs" && c.id !== "general");
+export { getDisplayCategories, getVisibleCategories } from "@/lib/display-taxonomy";
 
 const allPartTypes: { id: PartTypeId; name: string; category: string }[] = [
   { id: "headlight", name: "פנס ראשי", category: "lights" },
@@ -223,7 +222,9 @@ const allPartTypes: { id: PartTypeId; name: string; category: string }[] = [
   { id: "accessory", name: "אביזר כללי", category: "accessories" },
 ];
 
-export const partTypes = allPartTypes.filter((t) => !isHiddenCategory(t.category));
+export function getPartTypes() {
+  return allPartTypes.filter((t) => !isHiddenCategory(t.category));
+}
 
 export const reviews: { name: string; text: string; stars: number }[] = [];
 

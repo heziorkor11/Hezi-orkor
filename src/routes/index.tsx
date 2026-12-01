@@ -14,6 +14,8 @@ import { categoryName, faqs, loadProductsBySkus } from "@/lib/catalog";
 import { currentHomeDealsSkus, homeRecommendedSkus } from "@/lib/home-deals";
 import { localBusinessJsonLd, pageDescription, websiteJsonLd } from "@/lib/seo";
 import { bootAdminOverlay } from "@/lib/admin/boot-overlay";
+import { useCatalogOverlayRev } from "@/components/catalog-overlay-sync";
+import { isHiddenCategory } from "@/lib/display-taxonomy";
 
 export const Route = createFileRoute("/")({
   loader: async () => {
@@ -42,7 +44,9 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
+  useCatalogOverlayRev();
   const { deals, recommended } = Route.useLoaderData();
+  const recommendedMoreSearch = isHiddenCategory("brakes") ? {} : { category: "brakes" };
 
   return (
     <>
@@ -81,7 +85,7 @@ function Home() {
         title="מוצרים מומלצים"
         subtitle="חלקים עם תמונה מהקטלוג שלנו"
         moreLabel="עוד מוצרים"
-        moreSearch={{ category: "brakes" }}
+        moreSearch={recommendedMoreSearch}
         products={recommended}
       />
 

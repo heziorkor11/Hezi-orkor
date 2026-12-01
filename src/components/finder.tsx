@@ -2,12 +2,8 @@ import { VEHICLE_OPTIONAL_CATEGORIES } from "@/lib/search-language";
 import { canonicalMake } from "@/lib/search-intent";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import {
-  visibleCategories,
-  loadFacets,
-  type CatalogFacets,
-  type ProductFilter,
-} from "@/lib/catalog";
+import { loadFacets, type CatalogFacets, type ProductFilter } from "@/lib/catalog";
+import { useVisibleCategories } from "@/components/catalog-overlay-sync";
 import { writeSavedVehicle } from "@/lib/order-form";
 
 export function Finder({
@@ -19,6 +15,7 @@ export function Finder({
   compact?: boolean;
 }) {
   const navigate = useNavigate();
+  const visibleCategories = useVisibleCategories();
   const [draft, setDraft] = useState<ProductFilter>(state);
   const [facets, setFacets] = useState<CatalogFacets | null>(null);
 

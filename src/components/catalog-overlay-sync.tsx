@@ -1,12 +1,19 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { setPublicOverlay } from "@/lib/admin/public-overlay";
 import type { PublicOverlay } from "@/lib/admin/types";
+import { getVisibleCategories } from "@/lib/display-taxonomy";
 
 const OverlayRev = createContext(0);
 
 /** Subscribe in views that read live catalog overrides so they re-render after a fetch. */
 export function useCatalogOverlayRev() {
   return useContext(OverlayRev);
+}
+
+/** Visible storefront categories after the live overlay has been applied. */
+export function useVisibleCategories() {
+  useCatalogOverlayRev();
+  return getVisibleCategories();
 }
 
 /** Pull live admin overrides (tags, prices, names, deals) and re-render the tree when they arrive. */
