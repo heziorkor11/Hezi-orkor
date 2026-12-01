@@ -1,4 +1,31 @@
 {
   "version": 1,
-  "ids": []
+  "ids": [
+    "lights",
+    "brakes",
+    "ac-compressor",
+    "filters",
+    "ac-condenser",
+    "spark-plugs",
+    "fluids",
+    "lighting",
+    "ignition-coils",
+    "sensors",
+    "additives",
+    "small-engine",
+    "fuel-pump",
+    "shocks",
+    "steering",
+    "suspension",
+    "clutch",
+    "workshop-packs",
+    "radiator",
+    "water-pump",
+    "driveshaft",
+    "hub",
+    "steering-rack",
+    "timing",
+    "throttle-body",
+    "cleaning-maintenance"
+  ]
 }
