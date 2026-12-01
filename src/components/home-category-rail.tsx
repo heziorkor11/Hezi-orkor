@@ -2,9 +2,12 @@ import { Link } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
 import { useRef } from "react";
 import { CategoryImage } from "@/components/category-image";
-import { VISUAL_CATEGORIES } from "@/lib/visual-categories";
+import { getVisualCategories } from "@/lib/visual-categories";
+import { useCatalogOverlayRev } from "@/components/catalog-overlay-sync";
 
 export function HomeCategoryRail() {
+  useCatalogOverlayRev();
+  const visualCategories = getVisualCategories();
   const scroller = useRef<HTMLDivElement>(null);
   function next() {
     const el = scroller.current;
@@ -31,7 +34,7 @@ export function HomeCategoryRail() {
         role="list"
         aria-label="קטגוריות"
       >
-        {VISUAL_CATEGORIES.map((c) => (
+        {visualCategories.map((c) => (
           <Link
             key={c.id}
             role="listitem"

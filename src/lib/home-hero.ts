@@ -2,6 +2,7 @@ import { categoryImage } from "@/lib/category-images";
 import { brand } from "@/lib/brand";
 import heroOverrides from "../../public/catalog/home-hero-overrides.json" with { type: "json" };
 import { overlayHomeHero } from "@/lib/admin/public-overlay";
+import { isHiddenCategory } from "@/lib/display-taxonomy";
 
 export type HeroLinkType = "category" | "product" | "search" | "whatsapp" | "help";
 export type HeroTimerPosition = "top" | "button" | "bottom";
@@ -119,7 +120,14 @@ export function bundledHeroSlides(): HomeHeroSlide[] {
   return fileSlides?.length ? fileSlides : defaultHomeHeroSlides;
 }
 
-/** Live overlay wins when it has slides; otherwise the bundled file or the hardcoded defaults. */
+export function isHeroSlideHiddenCategory(slide: HomeHeroSlide): boolean {
+  return slide.linkType === "category" && isHiddenCategory(slide.linkTarget);
+}
+
+/** Live overlay wins when it has slides; otherwise the bundled file or the hardcoded defaults.
+ *  Category slides whose target is hidden in the dashboard are omitted. */
 export function currentHomeHeroSlides(): HomeHeroSlide[] {
-  return overlayHomeHero(bundledHeroSlides()).map(withResolvedSlide);
+  return overlayHomeHero(bundledHeroSlides())
+    .filter((slide) => !isHeroSlideHiddenCategory(slide))
+    .map(withResolvedSlide);
 }

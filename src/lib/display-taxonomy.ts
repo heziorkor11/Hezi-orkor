@@ -12,11 +12,13 @@ const bundledHiddenCategories = (hiddenCategoriesConfig.hiddenCategories as stri
 const bundledVisibility = ((visibilityOverrides as { bySku?: Record<string, { hidden?: boolean }> }).bySku || {}) as Record<string, { hidden?: boolean }>;
 const bundledLabels = ((categoryLabelOverrides as { byId?: Record<string, string> }).byId || {}) as Record<string, string>;
 
-export const hiddenCategoryIds = new Set(bundledHiddenCategories);
+export function getHiddenCategoryIds(): string[] {
+  return overlayHiddenCategories(bundledHiddenCategories);
+}
 
 export function isHiddenCategory(id?: string) {
   if (!id) return false;
-  return overlayHiddenCategories(bundledHiddenCategories).includes(id);
+  return getHiddenCategoryIds().includes(id);
 }
 
 export const allTaxonomyCategories = taxonomy.categories as { id: string; name: string; count?: number }[];
@@ -25,9 +27,18 @@ export function categoryDisplayName(id: string, fallback?: string) {
   return overlayCategoryLabel(id, bundledLabels[id] || fallback || id);
 }
 
-export const displayCategories = allTaxonomyCategories
-  .filter((c) => !isHiddenCategory(c.id))
-  .map((c) => ({ ...c, name: categoryDisplayName(c.id, c.name) }));
+/** Storefront categories, excluding ones hidden in the dashboard. Evaluated live against the current overlay. */
+export function getDisplayCategories() {
+  return allTaxonomyCategories
+    .filter((c) => !isHiddenCategory(c.id))
+    .map((c) => ({ ...c, name: categoryDisplayName(c.id, c.name) }));
+}
+
+/** Storefront category chips and rails: hidden categories, plus workshop packs (separate toggle) and כללי, stay out. */
+export function getVisibleCategories() {
+  return getDisplayCategories().filter((c) => c.id !== "workshop-packs" && c.id !== "general");
+}
+
 export const subcategories = taxonomy.subcategories as Record<string, {id:string;name:string;count:number}[]>;
 export function displayOverride(sku:string) { return bySku[sku]; }
 export function isHiddenProduct(sku:string) {

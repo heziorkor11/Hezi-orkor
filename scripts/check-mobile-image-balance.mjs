@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 const root = new URL("../", import.meta.url);
 const rail = await readFile(new URL("src/components/home-category-rail.tsx", root), "utf8");
-assert.match(rail, /VISUAL_CATEGORIES\.map/);
+assert.match(rail, /visualCategories\.map/);
 assert.match(rail, /data-home-category-photo/);
 assert.match(rail, /to="\/results"/);
 assert.ok(!rail.includes('hash="categories"'));

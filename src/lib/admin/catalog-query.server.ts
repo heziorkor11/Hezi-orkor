@@ -1,5 +1,5 @@
 import { catalogPrice, hasCatalogPrice, isPriceHiddenOverride } from "@/lib/prices";
-import { displayCategories, displayCategory, isHiddenCategory, isHiddenProduct, isWorkshopPackSku } from "@/lib/display-taxonomy";
+import { allTaxonomyCategories, categoryDisplayName, displayCategory, getDisplayCategories, isHiddenCategory, isHiddenProduct, isWorkshopPackSku } from "@/lib/display-taxonomy";
 import { getNameOverride } from "@/lib/name-overrides";
 import { loadSearchHits, resolveProductImage } from "@/lib/catalog-listing";
 import { getProductTags, getTagLibrary } from "@/lib/product-tags";
@@ -9,7 +9,8 @@ import type { AdminProductRow } from "./types";
 export type { AdminProductRow };
 
 function categoryName(id: string) {
-  return displayCategories.find((c) => c.id === id)?.name || id;
+  const fallback = allTaxonomyCategories.find((c) => c.id === id)?.name || id;
+  return categoryDisplayName(id, fallback);
 }
 
 export async function adminProductRow(sku: string, title?: string): Promise<AdminProductRow> {
@@ -93,7 +94,7 @@ export async function homeStats() {
 }
 
 export function categoryList() {
-  return displayCategories;
+  return getDisplayCategories();
 }
 
 void isPriceHiddenOverride;

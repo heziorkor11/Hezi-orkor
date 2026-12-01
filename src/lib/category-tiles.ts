@@ -1,4 +1,4 @@
-import { visibleCategories, type ListingSearch, type SearchHit } from "@/lib/catalog-types";
+import { getVisibleCategories, type ListingSearch, type SearchHit } from "@/lib/catalog-types";
 import { isHiddenProduct, subcategories } from "@/lib/display-taxonomy";
 import { classifyFluidKind } from "@/lib/fluid-classify";
 import { hasRealProductImage } from "@/lib/product-image-policy";
@@ -138,7 +138,7 @@ function viscosityDefs(hits: SearchHit[], labelPrefix: string): TileDef[] {
 function defsFor(state: ListingSearch, hitsInCategory: SearchHit[]): TileDef[] {
   const category = state.category;
   if (!category) {
-    return visibleCategories.map((c) => ({
+    return getVisibleCategories().map((c) => ({
       id: `category:${c.id}`,
       label: c.name,
       family: "category" as const,

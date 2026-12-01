@@ -1,6 +1,6 @@
 import { loadSearchHits } from "@/lib/catalog-listing";
 import { catalogPrice, getPriceOverride } from "@/lib/prices";
-import { displayCategories, displayCategory, isHiddenCategory, isHiddenProduct, isWorkshopPackSku, subcategories } from "@/lib/display-taxonomy";
+import { allTaxonomyCategories, categoryDisplayName, displayCategory, isHiddenCategory, isHiddenProduct, isWorkshopPackSku, subcategories } from "@/lib/display-taxonomy";
 import { getNameOverride } from "@/lib/name-overrides";
 import { getProductTags } from "@/lib/product-tags";
 import { readCatalogFile, writeCatalogFile } from "./storage.server";
@@ -11,7 +11,8 @@ import type { SessionPayload } from "./types";
 import { catalogJson } from "@/lib/catalog-io";
 
 export function categoryHe(id: string) {
-  return displayCategories.find((c) => c.id === id)?.name || id;
+  const fallback = allTaxonomyCategories.find((c) => c.id === id)?.name || id;
+  return categoryDisplayName(id, fallback);
 }
 
 export async function allKnownSkus(): Promise<string[]> {

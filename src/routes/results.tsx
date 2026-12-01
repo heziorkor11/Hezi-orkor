@@ -13,10 +13,10 @@ import { ProductCard } from "@/components/product-card";
 import { Button } from "@/components/ui/button";
 import {
   categoryName,
+  getVisibleCategories,
   loadCategoryTiles,
   loadFittedCategoryIds,
   loadListing,
-  visibleCategories,
   type ListingSearch,
 } from "@/lib/catalog";
 import { categoryImage } from "@/lib/category-images";
@@ -32,6 +32,7 @@ import { brand } from "@/lib/brand";
 import { FLUID_KIND_LABELS, type FluidKind } from "@/lib/fluid-classify";
 import { pageDescription, pageTitle } from "@/lib/seo";
 import { bootAdminOverlay } from "@/lib/admin/boot-overlay";
+import { useCatalogOverlayRev } from "@/components/catalog-overlay-sync";
 import { isMappedPlateResult, readPlateSession, type StoredPlateVehicle } from "@/lib/plate-session";
 import { clearIdentifiedVehicle } from "@/lib/order-form";
 import { applyPlateLookup, fetchVehicleByPlate } from "@/lib/plate-lookup-client";
@@ -135,6 +136,8 @@ function PendingResults() {
 }
 
 function ResultsPage() {
+  useCatalogOverlayRev();
+  const visibleCategories = getVisibleCategories();
   const state = Route.useSearch();
   const listing = Route.useLoaderData();
   const plate = usePlateSession(state);

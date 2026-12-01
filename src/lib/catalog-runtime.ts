@@ -1,7 +1,7 @@
 import { canonicalModel, dedupeModels, sameModel } from "@/lib/model-names";
 import { expandProductName } from "@/lib/name-expand";
 import {
-  categories,
+  getDisplayCategories,
   type CatalogFacets,
   type CatalogManifest,
   type Product,
@@ -26,7 +26,7 @@ export function unique<T>(arr: T[]): T[] {
 
 export function categoryName(id?: string) {
   if (!id || isHiddenCategory(id)) return undefined;
-  return categories.find((c) => c.id === id)?.name || (id === "lights" ? "פנסים ראשיים" : undefined);
+  return getDisplayCategories().find((c) => c.id === id)?.name || (id === "lights" ? "פנסים ראשיים" : undefined);
 }
 
 export function waLink(text: string) {

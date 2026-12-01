@@ -1,10 +1,13 @@
 import { subcategories } from "@/lib/display-taxonomy";
 import { Link } from "@tanstack/react-router";
 import { X } from "lucide-react";
-import { categoryName, partTypes, type ListingSearch } from "@/lib/catalog";
+import { categoryName, getPartTypes, type ListingSearch } from "@/lib/catalog";
+import { useCatalogOverlayRev } from "@/components/catalog-overlay-sync";
 import { FLUID_KIND_LABELS, type FluidKind } from "@/lib/fluid-classify";
 
 export function ActiveFilters({ state }: { state: ListingSearch }) {
+  useCatalogOverlayRev();
+  const partTypes = getPartTypes();
   const chips: { key: keyof ListingSearch; label: string }[] = [];
   if (state.q) chips.push({ key: "q", label: `חיפוש: ${state.q}` });
   if (state.category) chips.push({ key: "category", label: categoryName(state.category) || state.category });

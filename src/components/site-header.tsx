@@ -3,7 +3,7 @@ import { categoryImage } from "@/lib/category-images";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Phone, Search, ShoppingBag, Truck } from "lucide-react";
-import { visibleCategories } from "@/lib/catalog";
+import { useVisibleCategories } from "@/components/catalog-overlay-sync";
 import { listingSearchFromQuery } from "@/lib/search-intent";
 import { isValidIlPlate } from "@/lib/order-quote";
 import { applyPlateLookup, fetchVehicleByPlate } from "@/lib/plate-lookup-client";
@@ -23,6 +23,7 @@ export function SiteHeader() {
     }),
   });
   const packsActive = location.path === "/results" && location.search.category === "workshop-packs";
+  const visibleCategories = useVisibleCategories();
   const currentQuery = location.path === "/results" ? location.search.q || "" : "";
   const items = useCart((s) => s.items);
   const [mounted, setMounted] = useState(false);
