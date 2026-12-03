@@ -29,4 +29,12 @@ export const VEHICLE_OPTIONAL_CATEGORIES = [
   "additives",
   "cleaning-maintenance",
   "workshop-packs",
+  // Samsonix accessory categories (preview 2026-12-03): not vehicle-specific.
+  "dash-cams",
+  "ev-chargers",
+  "phone-holders",
+  "backup-batteries",
+  "headrest-screens",
+  "android-boxes",
+  "scent-diffusers",
 ];

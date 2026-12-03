@@ -10,6 +10,12 @@ import { expandProductName } from "@/lib/name-expand";
 import { applySearchHitNameOverride, getNameOverride } from "@/lib/name-overrides";
 import { overlayAddedProduct, overlayAdditions, overlayImage } from "@/lib/admin/public-overlay";
 import { addedToProduct, addedToSearchHit } from "@/lib/admin/added-product";
+import {
+  samsonixProduct,
+  samsonixStorefrontProducts,
+  samsonixToProduct,
+  samsonixToSearchHit,
+} from "@/lib/samsonix-products";
 
 const cache = {
   searchIndex: undefined as SearchHit[] | undefined,
@@ -153,6 +159,13 @@ export async function loadFeaturedImpl(): Promise<Product[]> {
 export async function loadProductImpl(sku: string): Promise<Product | undefined> {
   const id = decodeURIComponent(sku || "").trim();
   if (!id || isHiddenProduct(id)) return undefined;
+  const samsonix = samsonixProduct(id);
+  if (samsonix) {
+    if (!samsonix.storefront) return undefined;
+    const product = samsonixToProduct(samsonix);
+    const image = resolveImage(product.sku, product.image) || product.image;
+    return image && image !== product.image ? { ...product, image } : product;
+  }
   const added = overlayAddedProduct(id);
   if (added) {
     const product = addedToProduct(added);
@@ -174,6 +187,18 @@ export async function loadProductImpl(sku: string): Promise<Product | undefined>
 }
 
 export async function loadRelatedImpl(product: Product, limit = 4): Promise<Product[]> {
+  const samsonix = samsonixProduct(product.sku);
+  if (samsonix) {
+    await loadImageMap();
+    return samsonixStorefrontProducts()
+      .filter((p) => p.sku !== product.sku && p.category === product.category && !isHiddenProduct(p.sku))
+      .slice(0, limit)
+      .map((p) => {
+        const item = samsonixToProduct(p);
+        const image = resolveImage(item.sku, item.image) || item.image;
+        return image && image !== item.image ? { ...item, image } : item;
+      });
+  }
   const map = await loadSkuMap();
   const chunkId = map[product.sku];
   if (!chunkId) return [];
@@ -192,7 +217,10 @@ async function loadSearchIndex(): Promise<SearchHit[]> {
     cache.searchIndex = rows;
   }
   const base = cache.searchIndex.map(applySearchHitNameOverride);
-  const extras = Object.values(overlayAdditions()).map(addedToSearchHit).map(applySearchHitNameOverride);
+  const extras = Object.values(overlayAdditions())
+    .map(addedToSearchHit)
+    .concat(samsonixStorefrontProducts().map(samsonixToSearchHit))
+    .map(applySearchHitNameOverride);
   if (!extras.length) return base;
   const have = new Set(base.map((h) => h.sku));
   return base.concat(extras.filter((h) => !have.has(h.sku)));
@@ -240,7 +268,16 @@ export async function loadListingImpl(
       continue;
     }
     const added = overlayAddedProduct(hit.sku);
-    if (added) items.push(addedToProduct(added));
+    if (added) {
+      items.push(addedToProduct(added));
+      continue;
+    }
+    const samsonix = samsonixProduct(hit.sku);
+    if (samsonix && samsonix.storefront) {
+      const product = samsonixToProduct(samsonix);
+      const image = resolveImage(product.sku, product.image) || product.image;
+      items.push(image && image !== product.image ? { ...product, image } : product);
+    }
   }
   return { items, total: hits.length, page: current, pages };
 }

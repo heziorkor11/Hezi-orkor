@@ -18,6 +18,7 @@ import { hideVehicleFitmentForFluid } from "@/lib/fluid-classify";
 import { priceOrQuoteLabel } from "@/lib/prices";
 import { packUnitPriceLabel } from "@/lib/pack-price";
 import { isWorkshopPackSku } from "@/lib/display-taxonomy";
+import { samsonixModelLabel } from "@/lib/samsonix-products";
 import { ProductTagBadges } from "@/components/product-tag-badges";
 import { OutOfStockBadge } from "@/components/out-of-stock-badge";
 import { useCatalogOverlayRev } from "@/components/catalog-overlay-sync";
@@ -43,6 +44,7 @@ export function ProductCard({
   const fit = fitmentLabel(product);
   const extraLabel = shown.extraCount > 0 ? `+${shown.extraCount} רכבים` : null;
   const hideFit = hideVehicleFitmentForFluid(product.category, product.name);
+  const samsonixLabel = samsonixModelLabel(product.sku);
 
   return (
     <article className="sq-card group flex h-full flex-col overflow-hidden border border-line bg-card transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lift motion-reduce:transition-none motion-reduce:hover:translate-y-0">
@@ -65,6 +67,8 @@ export function ProductCard({
         <div data-product-fitment className="border-t border-line bg-card px-3 py-2.5">
           {hideFit ? (
             <p className="truncate text-sm font-bold text-fg">שמן / נוזל · בלי התאמת רכב</p>
+          ) : samsonixLabel ? (
+            <p className="truncate text-sm font-bold text-fg">{samsonixLabel}</p>
           ) : (
             <>
               <p className="truncate text-sm font-bold text-fg">
@@ -92,6 +96,11 @@ export function ProductCard({
             <>
               <dt className="text-muted">סוג</dt>
               <dd className="font-bold text-fg">סינון לפי מותג / מק״ט</dd>
+            </>
+          ) : samsonixLabel ? (
+            <>
+              <dt className="text-muted">דגם</dt>
+              <dd className="font-bold text-fg">{samsonixLabel.replace(/^סמסוניקס · דגם /, "")}</dd>
             </>
           ) : (
             <>
