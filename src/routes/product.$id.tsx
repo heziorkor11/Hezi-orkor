@@ -20,6 +20,8 @@ import { DeliveryLeadTimes } from "@/components/delivery-lead-times";
 import { bootAdminOverlay } from "@/lib/admin/boot-overlay";
 import { useCatalogOverlayRev } from "@/components/catalog-overlay-sync";
 import { overlayImage } from "@/lib/admin/public-overlay";
+import { samsonixModelLabel } from "@/lib/samsonix-products";
+import { parentCategoryOf } from "@/lib/accessory-categories";
 
 export const Route = createFileRoute("/product/$id")({
   loader: async ({ params }) => {
@@ -67,6 +69,14 @@ function ProductPage() {
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "ראשי", path: "/" },
+          ...(parentCategoryOf(product.category) && categoryName(parentCategoryOf(product.category))
+            ? [
+                {
+                  name: categoryName(parentCategoryOf(product.category))!,
+                  path: `/results?category=${parentCategoryOf(product.category)}`,
+                },
+              ]
+            : []),
           { name: cat, path: `/results?category=${product.category}` },
           { name: product.name, path: `/product/${product.id}` },
         ])}
@@ -77,6 +87,18 @@ function ProductPage() {
           ראשי
         </Link>
         <span className="mx-1.5">/</span>
+        {parentCategoryOf(product.category) && categoryName(parentCategoryOf(product.category)) ? (
+          <>
+            <Link
+              to="/results"
+              search={{ category: parentCategoryOf(product.category) }}
+              className="hover:text-fg"
+            >
+              {categoryName(parentCategoryOf(product.category))}
+            </Link>
+            <span className="mx-1.5">/</span>
+          </>
+        ) : null}
         <Link to="/results" search={{ category: product.category }} className="hover:text-fg">
           {cat}
         </Link>
@@ -155,6 +177,13 @@ function ProductPage() {
                 <dt className="text-muted">התאמה לרכב</dt>
                 <dd className="font-semibold">{product.vehicleFitment}</dd>
               </>
+            ) : samsonixModelLabel(product.sku) ? (
+              <>
+                <dt className="text-muted">דגם</dt>
+                <dd className="font-semibold">
+                  {samsonixModelLabel(product.sku)!.replace(/^סמסוניקס · דגם /, "")}
+                </dd>
+              </>
             ) : (
               <>
                 <dt className="text-muted">רכב</dt>
@@ -173,6 +202,7 @@ function ProductPage() {
           ) : null}
           <p className="mb-4 leading-relaxed text-fg-soft">{product.description}</p>
           <DeliveryLeadTimes className="mb-4 rounded-md border border-line bg-elevated px-3 py-2.5 text-sm text-fg-soft space-y-1" />
+          {samsonixModelLabel(product.sku) ? null : (
           <p className="mb-4 rounded-md border border-line bg-elevated px-3 py-2.5 text-sm text-muted">
             לפני התקנה יש לאשר התאמה לפי מספר רכב או מק״ט יצרן. חלק חליפי אינו בהכרח מקורי.{" "}
             <Link
@@ -183,6 +213,7 @@ function ProductPage() {
               אחריות והתאמה
             </Link>
           </p>
+          )}
           <div className="flex flex-col gap-2 sm:flex-row">
             {isWorkshopPackSku(product.sku) ? null : (
             <Button

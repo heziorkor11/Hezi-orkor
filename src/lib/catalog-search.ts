@@ -1,4 +1,5 @@
 import { VEHICLE_OPTIONAL_CATEGORIES } from "./search-language";
+import { categoryMatchesListing } from "@/lib/accessory-categories";
 import { displayCategory, displayOverride, isHiddenProduct, normalizeDisplayCategory } from "@/lib/display-taxonomy";
 import {
   mergeFilterWithIntent,
@@ -94,7 +95,7 @@ function filterHit(hit: SearchHit, state: ProductFilter) {
     }
     if (merged.oilBrand && classifyOilBrand(hit.title) !== merged.oilBrand) return false;
     // Do not apply vehicle make/model/year to fluids — OEM labels leaked into fitment.
-  } else if (category && hit.category !== category) {
+  } else if (category && !categoryMatchesListing(hit.category, category)) {
     return false;
   }
   if (!fluidsBrowse && !VEHICLE_OPTIONAL_CATEGORIES.includes(category || "") && (merged.make || merged.model || merged.year)) {

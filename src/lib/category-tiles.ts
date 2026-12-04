@@ -3,6 +3,12 @@ import { isHiddenProduct, subcategories } from "@/lib/display-taxonomy";
 import { classifyFluidKind } from "@/lib/fluid-classify";
 import { hasRealProductImage } from "@/lib/product-image-policy";
 import { AXLE_LABELS, parseViscosity } from "@/lib/tile-facets";
+import {
+  SAMSONIX_CATEGORY_IDS,
+  isAccessoryParentCategory,
+  topLevelCategories,
+} from "@/lib/accessory-categories";
+import { categoryImage } from "@/lib/category-images";
 
 export type TileFamily = "sub" | "viscosity" | "axle" | "hand" | "category";
 
@@ -138,11 +144,21 @@ function viscosityDefs(hits: SearchHit[], labelPrefix: string): TileDef[] {
 function defsFor(state: ListingSearch, hitsInCategory: SearchHit[]): TileDef[] {
   const category = state.category;
   if (!category) {
-    return visibleCategories.map((c) => ({
+    // Accessory children (Samsonix) are listed under their parent "אביזרים לרכב".
+    return topLevelCategories(visibleCategories).map((c) => ({
       id: `category:${c.id}`,
       label: c.name,
       family: "category" as const,
       facet: { category: c.id },
+    }));
+  }
+  if (isAccessoryParentCategory(category)) {
+    // Parent page: one photo tile per accessory sub-category.
+    return SAMSONIX_CATEGORY_IDS.map((id) => ({
+      id: `category:${id}`,
+      label: visibleCategories.find((c) => c.id === id)?.name || id,
+      family: "category" as const,
+      facet: { category: id },
     }));
   }
   if (category === "fluids") {
@@ -311,7 +327,10 @@ export function buildCategoryTiles(
   for (const def of defs) {
     const countState: ListingSearch = { ...baseState, ...def.facet };
     const used = visible.filter((hit) => opts.hitMatches(hit, countState));
-    const image = pickImage(used, def.preferSku, opts.imageOf);
+    const image =
+      def.family === "category" && def.facet.category && isSamsonixTile(def.facet.category)
+        ? categoryImage(def.facet.category) || pickImage(used, def.preferSku, opts.imageOf)
+        : pickImage(used, def.preferSku, opts.imageOf);
     if (!used.length || !image) continue;
     const active = isActive(state, def);
     const search = active ? clearFamily(state, def.family) : applyFacet(state, def);
@@ -326,4 +345,9 @@ export function buildCategoryTiles(
     });
   }
   return tiles.length >= 2 ? tiles : [];
+}
+
+/** Samsonix accessory sub-categories use their approved category photo on tiles. */
+function isSamsonixTile(id?: string): boolean {
+  return Boolean(id && SAMSONIX_CATEGORY_IDS.includes(id));
 }

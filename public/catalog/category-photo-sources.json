@@ -411,6 +411,70 @@
       "visualVerification": "Part type checked on contact sheet; product photo, not AI. Representative category illustration, no vehicle-fitment assertion.",
       "transforms": "Whitespace crop, contain on 640x640 white canvas; no generative image processing",
       "sha256": "c69d0bfd4d7ef249b9710e9b17668e0e6ce95442725d2821a934f413b79bcb65"
+    },
+    {
+      "category": "dash-cams",
+      "status": "samsonix-catalog-photo-preview",
+      "sourceUrl": "Samsonix catalog PDF 2026 (product R221)",
+      "note": "Preview only: source image as-is from the Samsonix catalog, to go through 'מעצב תמונות' before publishing.",
+      "image": "/catalog/category-photos/dash-cams.webp",
+      "verifiedVisually": false
+    },
+    {
+      "category": "ev-chargers",
+      "status": "samsonix-catalog-photo-preview",
+      "sourceUrl": "Samsonix catalog PDF 2026 (product AS-AC22)",
+      "note": "Preview only: source image as-is from the Samsonix catalog, to go through 'מעצב תמונות' before publishing.",
+      "image": "/catalog/category-photos/ev-chargers.webp",
+      "verifiedVisually": false
+    },
+    {
+      "category": "phone-holders",
+      "status": "samsonix-catalog-photo-preview",
+      "sourceUrl": "Samsonix catalog PDF 2026 (product MG3)",
+      "note": "Preview only: source image as-is from the Samsonix catalog, to go through 'מעצב תמונות' before publishing.",
+      "image": "/catalog/category-photos/phone-holders.webp",
+      "verifiedVisually": false
+    },
+    {
+      "category": "backup-batteries",
+      "status": "samsonix-catalog-photo-preview",
+      "sourceUrl": "Samsonix catalog PDF 2026 (product A50)",
+      "note": "Preview only: source image as-is from the Samsonix catalog, to go through 'מעצב תמונות' before publishing.",
+      "image": "/catalog/category-photos/backup-batteries.webp",
+      "verifiedVisually": false
+    },
+    {
+      "category": "headrest-screens",
+      "status": "samsonix-catalog-photo-preview",
+      "sourceUrl": "Samsonix catalog PDF 2026 (product A1040)",
+      "note": "Preview only: source image as-is from the Samsonix catalog, to go through 'מעצב תמונות' before publishing.",
+      "image": "/catalog/category-photos/headrest-screens.webp",
+      "verifiedVisually": false
+    },
+    {
+      "category": "android-boxes",
+      "status": "samsonix-catalog-photo-preview",
+      "sourceUrl": "Samsonix catalog PDF 2026 (product XI5)",
+      "note": "Preview only: source image as-is from the Samsonix catalog, to go through 'מעצב תמונות' before publishing.",
+      "image": "/catalog/category-photos/android-boxes.webp",
+      "verifiedVisually": false
+    },
+    {
+      "category": "scent-diffusers",
+      "status": "samsonix-catalog-photo-preview",
+      "sourceUrl": "Samsonix catalog PDF 2026 (product S40)",
+      "note": "Preview only: source image as-is from the Samsonix catalog, to go through 'מעצב תמונות' before publishing.",
+      "image": "/catalog/category-photos/scent-diffusers.webp",
+      "verifiedVisually": false
+    },
+    {
+      "category": "car-accessories",
+      "status": "samsonix-catalog-photo-preview",
+      "sourceUrl": "Samsonix catalog PDF 2026 (product R221) — same existing photo as the dash-cams tile",
+      "note": "Preview only: parent 'אביזרים לרכב' reuses the existing dash-cams category photo (no new image created). Needs a dedicated photo from 'מעצב תמונות' before publishing.",
+      "image": "/catalog/category-photos/dash-cams.webp",
+      "verifiedVisually": false
     }
   ],
   "lightingOptions": [

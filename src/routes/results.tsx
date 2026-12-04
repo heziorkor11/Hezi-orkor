@@ -30,6 +30,7 @@ import { parseListingSort } from "@/lib/listing-sort";
 import { canonicalMake } from "@/lib/search-intent";
 import { brand } from "@/lib/brand";
 import { FLUID_KIND_LABELS, type FluidKind } from "@/lib/fluid-classify";
+import { parentCategoryOf } from "@/lib/accessory-categories";
 import { pageDescription, pageTitle } from "@/lib/seo";
 import { bootAdminOverlay } from "@/lib/admin/boot-overlay";
 import { isMappedPlateResult, readPlateSession, type StoredPlateVehicle } from "@/lib/plate-session";
@@ -201,6 +202,21 @@ function ResultsPage() {
           onRefresh={plate.refresh}
         />
         <div className="mb-4.5">
+          {parentCategoryOf(state.category) && categoryName(parentCategoryOf(state.category)) ? (
+            <nav aria-label="מיקום" className="mb-1 text-sm text-muted">
+              <Link to="/" className="hover:text-fg">
+                ראשי
+              </Link>
+              <span className="mx-1.5">/</span>
+              <Link
+                to="/results"
+                search={{ category: parentCategoryOf(state.category) }}
+                className="hover:text-fg"
+              >
+                {categoryName(parentCategoryOf(state.category))}
+              </Link>
+            </nav>
+          ) : null}
           <h1 className="text-[26px] tracking-tight">{title}</h1>
           {showCatalog ? (
             <p className="text-muted">

@@ -10,6 +10,14 @@ export const CATEGORY_SKU_PREFIX: Record<string, string> = {
   lights: "HDL",
   fluids: "OIL",
   "workshop-packs": "OIL",
+  // Samsonix accessory categories (preview 2026-12-03).
+  "dash-cams": "DSH",
+  "ev-chargers": "EVC",
+  "phone-holders": "PHN",
+  "backup-batteries": "BAT",
+  "headrest-screens": "HRS",
+  "android-boxes": "ABX",
+  "scent-diffusers": "SCT",
 };
 
 const FILTER_SUB_PREFIX: Record<string, string> = {
