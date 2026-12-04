@@ -143,7 +143,7 @@
       "image": "/catalog/images/samsonix-2026-12-03/G-ON.webp",
       "catalogPage": 26,
       "sourceUrl": "https://samsonix.co.il/product/g-on",
-      "storefront": true
+      "storefront": false
     },
     {
       "sku": "HZ-DSH-00014",
@@ -165,7 +165,7 @@
       "image": "/catalog/images/samsonix-2026-12-03/GTX.webp",
       "catalogPage": 28,
       "sourceUrl": "https://samsonix.co.il/product/gtx",
-      "storefront": true
+      "storefront": false
     },
     {
       "sku": "HZ-DSH-00016",
@@ -275,7 +275,7 @@
       "image": "/catalog/images/samsonix-2026-12-03/EU-AC22.webp",
       "catalogPage": 43,
       "sourceUrl": "https://samsonix.co.il/product/eu-ac22",
-      "storefront": true
+      "storefront": false
     },
     {
       "sku": "HZ-PHN-00001",
@@ -352,7 +352,7 @@
       "image": "/catalog/images/samsonix-2026-12-03/A30.webp",
       "catalogPage": 55,
       "sourceUrl": "https://samsonix.co.il/product/a30",
-      "storefront": true
+      "storefront": false
     },
     {
       "sku": "HZ-BAT-00002",
@@ -368,9 +368,9 @@
     {
       "sku": "HZ-HRS-00001",
       "samsonixModel": "A1040",
-      "name": "מסך אנדרואיד 10.1 אינץ' למשענת ראש סמסוניקס A1040",
+      "name": "זוג מסכי אנדרואיד 10.1 אינץ' למשענת ראש סמסוניקס A1040",
       "category": "headrest-screens",
-      "description": "מסך אנדרואיד 10.1 אינץ' למשענת ראש. מסך מגע IPS, זיכרון 2GB RAM ו-32GB ROM, אנדרואיד 11, מודם 4G מובנה.",
+      "description": "זוג מסכים (המחיר לזוג). מסך אנדרואיד 10.1 אינץ' למשענת ראש. מסך מגע IPS, זיכרון 2GB RAM ו-32GB ROM, אנדרואיד 11, מודם 4G מובנה.",
       "image": "/catalog/images/samsonix-2026-12-03/A1040.webp",
       "catalogPage": 11,
       "sourceUrl": "https://samsonix.co.il/product/a1040",
@@ -379,9 +379,9 @@
     {
       "sku": "HZ-HRS-00002",
       "samsonixModel": "A1250",
-      "name": "מסך אנדרואיד 12.5 אינץ' למשענת ראש 4GB+32GB סמסוניקס A1250",
+      "name": "זוג מסכי אנדרואיד 12.5 אינץ' למשענת ראש 4GB+32GB סמסוניקס A1250",
       "category": "headrest-screens",
-      "description": "מסך אנדרואיד 12.5 אינץ' למשענת ראש, 4GB+32GB. רזולוציית מסך 2K, אנדרואיד 14, מסך מסתובב, מודם 4G מובנה, מצלמת 5 מגה פיקסל.",
+      "description": "זוג מסכים (המחיר לזוג). מסך אנדרואיד 12.5 אינץ' למשענת ראש, 4GB+32GB. רזולוציית מסך 2K, אנדרואיד 14, מסך מסתובב, מודם 4G מובנה, מצלמת 5 מגה פיקסל.",
       "image": "/catalog/images/samsonix-2026-12-03/A1250.webp",
       "catalogPage": 12,
       "sourceUrl": "https://samsonix.co.il/product/a1250",
@@ -407,7 +407,7 @@
       "image": "/catalog/images/samsonix-2026-12-03/XI6.webp",
       "catalogPage": 48,
       "sourceUrl": "https://samsonix.co.il/product/xi6",
-      "storefront": true
+      "storefront": false
     },
     {
       "sku": "HZ-ABX-00003",
@@ -415,7 +415,6 @@
       "name": "קופסת אנדרואיד לרכב 4GB + 64GB סמסוניקס XI7",
       "category": "android-boxes",
       "description": "קופסת אנדרואיד לרכב, 4GB + 64GB. חיבור אלחוטי, אנדרואיד 15, חיבור USB/TYPE-C.",
-      "image": "/catalog/images/samsonix-2026-12-03/XI7.webp",
       "catalogPage": 49,
       "sourceUrl": "https://samsonix.co.il/product/xi7",
       "storefront": true
@@ -425,7 +424,7 @@
       "samsonixModel": "BLACK / WHITE",
       "name": "מפיץ ריח נטען לרכב סמסוניקס (שחור / לבן)",
       "category": "scent-diffusers",
-      "description": "מפיץ ריח נטען לרכב. פועל באמצעות חיישן תנועה ורק בנסיעה. שטח פיזור עד 10 מ\"ר. סוללה 300mAh.",
+      "description": "מפיץ ריח נטען לרכב. פועל באמצעות חיישן תנועה ורק בנסיעה. שטח פיזור עד 10 מ\"ר. סוללה 300mAh. זמין בשני צבעים: שחור ולבן.",
       "image": "/catalog/images/samsonix-2026-12-03/CAR-AROMA.webp",
       "catalogPage": 58,
       "sourceUrl": "https://samsonix.co.il/product/cararomablack",

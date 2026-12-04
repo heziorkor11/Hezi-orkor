@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Phone, Search, ShoppingBag, Truck } from "lucide-react";
 import { visibleCategories } from "@/lib/catalog";
+import { topLevelCategories } from "@/lib/samsonix-products";
 import { listingSearchFromQuery } from "@/lib/search-intent";
 import { isValidIlPlate } from "@/lib/order-quote";
 import { applyPlateLookup, fetchVehicleByPlate } from "@/lib/plate-lookup-client";
@@ -207,7 +208,7 @@ export function SiteHeader() {
         aria-label="קטגוריות חלקים"
         className="hidden flex-wrap gap-2 border-b border-line bg-panel px-4 py-2 md:flex md:px-5.5"
       >
-        {visibleCategories.map((c) => (
+        {topLevelCategories(visibleCategories).map((c) => (
           <Link
             key={c.id}
             to="/results"

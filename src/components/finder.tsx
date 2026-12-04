@@ -9,6 +9,7 @@ import {
   type ProductFilter,
 } from "@/lib/catalog";
 import { writeSavedVehicle } from "@/lib/order-form";
+import { isAccessoryChildCategory, topLevelCategories } from "@/lib/samsonix-products";
 
 export function Finder({
   state = {},
@@ -83,7 +84,7 @@ export function Finder({
               onChange={(e) => setDraft((d) => ({ ...d, category: e.target.value || undefined }))}
             >
               <option value="">הכל</option>
-              {visibleCategories.map((t) => (
+              {finderCategories(draft.category).map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name}
                 </option>
@@ -200,4 +201,14 @@ function Field({
       <span className={compact ? "mt-1" : undefined}>{children}</span>
     </label>
   );
+}
+
+/** Top-level categories; an accessory sub-category stays listed only while it is the current one. */
+function finderCategories(current?: string) {
+  const top = topLevelCategories(visibleCategories);
+  if (current && isAccessoryChildCategory(current) && !top.some((c) => c.id === current)) {
+    const child = visibleCategories.find((c) => c.id === current);
+    if (child) return [...top, child];
+  }
+  return top;
 }

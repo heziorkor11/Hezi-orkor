@@ -37,4 +37,5 @@ export const VEHICLE_OPTIONAL_CATEGORIES = [
   "headrest-screens",
   "android-boxes",
   "scent-diffusers",
+  "car-accessories", // parent of the 7 Samsonix categories (4.12)
 ];
