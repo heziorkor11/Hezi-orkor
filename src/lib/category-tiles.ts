@@ -7,7 +7,7 @@ import {
   SAMSONIX_CATEGORY_IDS,
   isAccessoryParentCategory,
   topLevelCategories,
-} from "@/lib/samsonix-products";
+} from "@/lib/accessory-categories";
 import { categoryImage } from "@/lib/category-images";
 
 export type TileFamily = "sub" | "viscosity" | "axle" | "hand" | "category";

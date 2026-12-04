@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Phone, Search, ShoppingBag, Truck } from "lucide-react";
 import { visibleCategories } from "@/lib/catalog";
-import { topLevelCategories } from "@/lib/samsonix-products";
+import { topLevelCategories } from "@/lib/accessory-categories";
 import { listingSearchFromQuery } from "@/lib/search-intent";
 import { isValidIlPlate } from "@/lib/order-quote";
 import { applyPlateLookup, fetchVehicleByPlate } from "@/lib/plate-lookup-client";

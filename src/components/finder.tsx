@@ -9,7 +9,7 @@ import {
   type ProductFilter,
 } from "@/lib/catalog";
 import { writeSavedVehicle } from "@/lib/order-form";
-import { isAccessoryChildCategory, topLevelCategories } from "@/lib/samsonix-products";
+import { isAccessoryChildCategory, topLevelCategories } from "@/lib/accessory-categories";
 
 export function Finder({
   state = {},

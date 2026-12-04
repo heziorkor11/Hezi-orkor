@@ -20,7 +20,8 @@ import { DeliveryLeadTimes } from "@/components/delivery-lead-times";
 import { bootAdminOverlay } from "@/lib/admin/boot-overlay";
 import { useCatalogOverlayRev } from "@/components/catalog-overlay-sync";
 import { overlayImage } from "@/lib/admin/public-overlay";
-import { parentCategoryOf, samsonixModelLabel } from "@/lib/samsonix-products";
+import { samsonixModelLabel } from "@/lib/samsonix-products";
+import { parentCategoryOf } from "@/lib/accessory-categories";
 
 export const Route = createFileRoute("/product/$id")({
   loader: async ({ params }) => {

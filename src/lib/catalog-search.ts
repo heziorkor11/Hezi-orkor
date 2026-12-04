@@ -1,5 +1,5 @@
 import { VEHICLE_OPTIONAL_CATEGORIES } from "./search-language";
-import { categoryMatchesListing } from "@/lib/samsonix-products";
+import { categoryMatchesListing } from "@/lib/accessory-categories";
 import { displayCategory, displayOverride, isHiddenProduct, normalizeDisplayCategory } from "@/lib/display-taxonomy";
 import {
   mergeFilterWithIntent,

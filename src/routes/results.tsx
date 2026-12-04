@@ -30,7 +30,7 @@ import { parseListingSort } from "@/lib/listing-sort";
 import { canonicalMake } from "@/lib/search-intent";
 import { brand } from "@/lib/brand";
 import { FLUID_KIND_LABELS, type FluidKind } from "@/lib/fluid-classify";
-import { parentCategoryOf } from "@/lib/samsonix-products";
+import { parentCategoryOf } from "@/lib/accessory-categories";
 import { pageDescription, pageTitle } from "@/lib/seo";
 import { bootAdminOverlay } from "@/lib/admin/boot-overlay";
 import { isMappedPlateResult, readPlateSession, type StoredPlateVehicle } from "@/lib/plate-session";

@@ -4,7 +4,7 @@ import {
   ACCESSORY_PARENT_CATEGORY_ID,
   ACCESSORY_PARENT_HOME_LABEL,
   topLevelCategories,
-} from "@/lib/samsonix-products";
+} from "@/lib/accessory-categories";
 
 /** Visual category tiles used on the home category rail. */
 export const VISUAL_CATEGORIES = topLevelCategories(visibleCategories).map((c) => ({
