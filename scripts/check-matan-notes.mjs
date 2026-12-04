@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { pickVisibleCategory } from "./storefront-visibility.mjs";
 import { readFile, access } from "node:fs/promises";
 import ts from "typescript";
 const source = await readFile(new URL("../src/lib/search-language.ts", import.meta.url), "utf8");
@@ -44,7 +45,7 @@ const home = await page("/");
 assert.match(home, /role="switch"[^>]*aria-checked="false"/);
 const packs = await page("/results?category=workshop-packs");
 assert.match(packs, /role="switch"[^>]*aria-checked="true"/);
-assert.match(await page("/results?category=brakes"), /role="switch"[^>]*aria-checked="false"/);
+assert.match(await page("/results?category=" + pickVisibleCategory(["filters", "shocks", "fluids"])), /role="switch"[^>]*aria-checked="false"/);
 const photoUrls = [
   ...new Set([...home.matchAll(/src="(\/assets\/[^" ]+\.(?:jpg|webp))"/g)].map((m) => m[1])),
 ];
