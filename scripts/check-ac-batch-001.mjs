@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { isHiddenCategory, isHiddenProduct, assertHiddenCategoryRedirect, assertHiddenProductNotFound } from "./storefront-visibility.mjs";
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 const root=new URL('../',import.meta.url),folder='ac-batch-001';
@@ -53,6 +54,12 @@ async function page(path){
 }
 const samples={};
 for(const p of meta.products){if(!samples[p.catalogCategory])samples[p.catalogCategory]=p;}
-for(const p of Object.values(samples))assert.ok((await page('/product/'+p.sku)).includes(p.image),p.sku);
-for(const p of meta.products.slice(0,5))assert.ok((await page('/product/'+p.sku)).includes(p.image),p.sku);
+for (const p of Object.values(samples)) {
+  if (isHiddenProduct(p.sku)) { await assertHiddenProductNotFound(app, p.sku, 'https://local.invalid'); continue; }
+  assert.ok((await page('/product/'+p.sku)).includes(p.image),p.sku);
+}
+for (const p of meta.products.slice(0,5)) {
+  if (isHiddenProduct(p.sku)) { await assertHiddenProductNotFound(app, p.sku, 'https://local.invalid'); continue; }
+  assert.ok((await page('/product/'+p.sku)).includes(p.image),p.sku);
+}
 console.log('PASS ac_001: 70 ready Gal-Or code-matched photos; 4 needs-review skipped; provenance; webp magic; no replacements');

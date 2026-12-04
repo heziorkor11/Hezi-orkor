@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { isHiddenCategory, isHiddenProduct, assertHiddenCategoryRedirect, assertHiddenProductNotFound } from "./storefront-visibility.mjs";
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 const root=new URL('../',import.meta.url),folder='ac-batch-002';
@@ -61,6 +62,12 @@ async function page(path){
   assert.equal(r.status,200,path);return r.text();
 }
 const samples=[meta.products.find(p=>p.brand==='NRF'&&p.imageType==='drawing'),meta.products.find(p=>p.brand==='Denso'),meta.products.find(p=>p.sku==='HZ-CND-00082')];
-for(const p of samples) assert.ok((await page('/product/'+p.sku)).includes(p.image),p.sku);
-for(const p of meta.products.slice(0,5))assert.ok((await page('/product/'+p.sku)).includes(p.image),p.sku);
+for (const p of samples) {
+  if (isHiddenProduct(p.sku)) { await assertHiddenProductNotFound(app, p.sku, 'https://local.invalid'); continue; }
+  assert.ok((await page('/product/'+p.sku)).includes(p.image),p.sku);
+}
+for (const p of meta.products.slice(0,5)) {
+  if (isHiddenProduct(p.sku)) { await assertHiddenProductNotFound(app, p.sku, 'https://local.invalid'); continue; }
+  assert.ok((await page('/product/'+p.sku)).includes(p.image),p.sku);
+}
 console.log('PASS ac_002: 153 ready NRF/Denso condenser photos; 10 held skipped; provenance; webp magic; no replacements');

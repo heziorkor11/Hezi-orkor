@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { isHiddenCategory, isHiddenProduct, assertHiddenCategoryRedirect, assertHiddenProductNotFound } from "./storefront-visibility.mjs";
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 const root=new URL('../',import.meta.url),folder='wjs-batch-008';
@@ -28,6 +29,9 @@ process.env.VERCEL='1';process.chdir('/proc');globalThis.fetch=async()=>{throw E
 const {default:app}=await import(new URL('.vercel/output/functions/__server.func/index.mjs',root));
 async function page(path){let r=await app.fetch(new Request('https://local.invalid'+path));for(let i=0;i<3&&[301,302,303,307,308].includes(r.status);i++)r=await app.fetch(new Request(new URL(r.headers.get('location'),'https://local.invalid')));assert.equal(r.status,200,path);return r.text();}
 const samples={};for(const p of meta.products){if(!samples[p.category])samples[p.category]=p;}
-for(const p of Object.values(samples))assert.ok((await page('/product/'+p.sku)).includes(p.image),p.sku);
+for (const p of Object.values(samples)) {
+  if (isHiddenProduct(p.sku)) { await assertHiddenProductNotFound(app, p.sku, 'https://local.invalid'); continue; }
+  assert.ok((await page('/product/'+p.sku)).includes(p.image),p.sku);
+}
 for(const p of meta.products.slice(0,3))assert.ok((await page('/product/'+p.sku)).includes(p.image),p.sku);
 console.log('PASS WJS batch008: 604 ready; gallery extras + blocked + non-unique skipped');

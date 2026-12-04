@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { isHiddenCategory, isHiddenProduct, assertHiddenCategoryRedirect, assertHiddenProductNotFound } from "./storefront-visibility.mjs";
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 const root=new URL('../',import.meta.url),folder='wjs-batch-005-drawings';
@@ -46,9 +47,11 @@ async function page(path){
 }
 const samples=meta.products.filter(p=>['shocks','filters','brakes'].includes(p.category)).reduce((a,p)=>{if(!a[p.category])a[p.category]=p;return a;},{});
 for(const p of Object.values(samples)){
+  if (isHiddenProduct(p.sku)) { await assertHiddenProductNotFound(app, p.sku, 'https://local.invalid'); continue; }
   assert.ok((await page('/product/'+p.sku)).includes(p.image),p.sku+' product page image');
 }
 for(const p of meta.products.slice(0,5).concat(meta.products.filter(p=>p.batch==='drawing_recovery_001').slice(0,3))){
+  if (isHiddenProduct(p.sku)) { await assertHiddenProductNotFound(app, p.sku, 'https://local.invalid'); continue; }
   assert.ok((await page('/product/'+p.sku)).includes(p.image),p.sku);
 }
 console.log('PASS WJS batch005+drawing_recovery: 201 ready code-matched images; 10 blocked + 2 existing skipped; no replacements; product pages; readonly/no network');

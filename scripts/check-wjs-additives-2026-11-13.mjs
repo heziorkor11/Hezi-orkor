@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { isHiddenCategory, isHiddenProduct, assertHiddenCategoryRedirect, assertHiddenProductNotFound } from "./storefront-visibility.mjs";
 import {readFile, access} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {constants as fsConstants} from 'node:fs';
@@ -86,11 +87,16 @@ try {
     assert.equal(r.status, 200, path);
     return r.text();
   }
+  if (isHiddenCategory('additives')) {
+    await assertHiddenCategoryRedirect(app, '/results?category=additives', 'https://local.invalid');
+  } else {
   const categoryHtml = await page('/results?category=additives');
   for (const p of meta.products) {
+    if (isHiddenProduct(p.sku)) { await assertHiddenProductNotFound(app, p.sku, 'https://local.invalid'); continue; }
     const html = await page('/product/' + p.sku);
     assert.ok(html.includes(p.image), p.sku + ' exact image on product page');
     assert.ok(categoryHtml.includes(p.image), p.sku + ' exact image on additives category page');
+  }
   }
   pageChecked = true;
 } catch (err) {

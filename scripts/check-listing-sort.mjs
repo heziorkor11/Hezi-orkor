@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { isHiddenCategory } from "./storefront-visibility.mjs";
 import { readFile } from "node:fs/promises";
 const root = new URL("../", import.meta.url);
 const catalog = new URL("public/catalog/", root);
@@ -151,6 +152,8 @@ const recFluids = sortHits(fluids, "recommended");
 const recFilters = sortHits(filters, "recommended");
 const ascBrakes = sortHits(brakes, "price-asc");
 const descBrakes = sortHits(brakes, "price-desc");
+const ascFilters = sortHits(filters, "price-asc");
+const descFilters = sortHits(filters, "price-desc");
 
 function assertImageThenName(hits, label) {
   let seenNoImage = false;
@@ -227,8 +230,15 @@ const cases = [
   ["/results?category=filters", recFilters],
   ["/results?category=brakes&sort=price-asc", ascBrakes],
   ["/results?category=brakes&sort=price-desc", descBrakes],
+  ["/results?category=filters&sort=price-asc", ascFilters],
+  ["/results?category=filters&sort=price-desc", descFilters],
 ];
 for (const [path, expected] of cases) {
+  const category = new URL(path, "http://local.invalid").searchParams.get("category");
+  if (isHiddenCategory(category)) {
+    console.log("SKIP hidden category", path);
+    continue;
+  }
   const html = await page(path);
   assert.deepEqual(skus(html), expected.slice(0, 60).map((h) => h.sku), path + " page 1 order");
   assertPricesVisible(html, path);
@@ -237,12 +247,15 @@ for (const [path, expected] of cases) {
   assert.match(html, /מחיר: מהיקר לזול/);
 }
 
-// last page of brakes recommended: trailing items without a price stay last
-const brakePages = Math.max(1, Math.ceil(recBrakes.length / 60));
-const lastHtml = await page("/results?category=brakes&page=" + brakePages);
+// last page of a visible sample category: trailing items without a price stay last
+const lastSort = isHiddenCategory("brakes")
+  ? { category: "filters", rec: recFilters, label: "filters" }
+  : { category: "brakes", rec: recBrakes, label: "brakes" };
+const lastPages = Math.max(1, Math.ceil(lastSort.rec.length / 60));
+const lastHtml = await page("/results?category=" + lastSort.category + "&page=" + lastPages);
 const lastSkus = skus(lastHtml);
-const expectedLast = recBrakes.slice((brakePages - 1) * 60).map((h) => h.sku);
-assert.deepEqual(lastSkus, expectedLast, "brakes last page order");
+const expectedLast = lastSort.rec.slice((lastPages - 1) * 60).map((h) => h.sku);
+assert.deepEqual(lastSkus, expectedLast, lastSort.label + " last page order");
 const lastPrices = lastSkus.map((s) => catalogPrice(s));
 if (lastPrices.some((p) => p == null)) {
   const firstNull = lastPrices.findIndex((p) => p == null);
@@ -267,10 +280,13 @@ for (const card of packCards) {
 }
 
 // sort is kept on page 2
-const p2 = await page("/results?category=brakes&sort=price-desc&page=2");
+const page2 = isHiddenCategory("brakes")
+  ? { category: "filters", desc: descFilters }
+  : { category: "brakes", desc: descBrakes };
+const p2 = await page("/results?category=" + page2.category + "&sort=price-desc&page=2");
 assert.deepEqual(
   skus(p2),
-  descBrakes.slice(60, 120).map((h) => h.sku),
+  page2.desc.slice(60, 120).map((h) => h.sku),
   "price-desc page 2 keeps sort",
 );
 assert.match(p2, /sort=price-desc/);

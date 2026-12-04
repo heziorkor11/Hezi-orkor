@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import ts from "typescript";
+import { isHiddenProduct } from "./storefront-visibility.mjs";
 const root = new URL("../", import.meta.url),
   catalog = new URL("public/catalog/", root);
 async function json(path) {
@@ -133,7 +134,9 @@ assert.equal(fluidsPage2.length, 32, "fluids page 2 size");
 assert.equal(new Set([...fluidsPage1, ...fluidsPage2]).size, 92);
 void expected; // listing default is image-then-name; asserted in check-listing-sort.mjs
 // Home featured + related products still use image-first. Listing pages do not.
-for (const path of ["/", "/product/HZ-BRK-00001"]) {
+// HZ-BRK-00001 is in a hidden category (404); use a visible product instead.
+const relatedProduct = isHiddenProduct("HZ-BRK-00001") ? "HZ-GEN-00005" : "HZ-BRK-00001";
+for (const path of ["/", "/product/" + relatedProduct]) {
   const html = await page(path);
   const flags = [...html.matchAll(/<article[\s\S]*?<\/article>/g)].map(
     ([article]) => !article.includes("data-product-placeholder"),

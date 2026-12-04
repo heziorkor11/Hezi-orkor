@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { isHiddenCategory, isHiddenProduct, assertHiddenCategoryRedirect, assertHiddenProductNotFound } from "./storefront-visibility.mjs";
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 const root=new URL('../',import.meta.url),folder='wjs-addendum-drawings-004';
@@ -15,6 +16,7 @@ for(const p of meta.products){
 process.env.VERCEL='1';process.chdir('/proc');globalThis.fetch=async()=>{throw Error('No network');};
 const {default:app}=await import(new URL('.vercel/output/functions/__server.func/index.mjs',root));
 for(const sku of ['HZ-BRK-01321','HZ-BRK-01322']){
+  if (isHiddenProduct(sku)) { await assertHiddenProductNotFound(app, sku, 'https://local.invalid'); continue; }
   let r=await app.fetch(new Request('https://local.invalid/product/'+sku));
   for(let i=0;i<3&&[301,302,303,307,308].includes(r.status);i++)r=await app.fetch(new Request(new URL(r.headers.get('location'),'https://local.invalid')));
   assert.equal(r.status,200);assert.ok((await r.text()).includes(mapping[sku]));

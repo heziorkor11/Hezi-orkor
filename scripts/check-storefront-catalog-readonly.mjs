@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 /** Reproduce Vercel: cwd has no project assets and outbound catalog fetch is forbidden. */
 import assert from "node:assert/strict";
+import { pickVisibleCategory } from "./storefront-visibility.mjs";
 const handler = new URL("../.vercel/output/functions/__server.func/index.mjs", import.meta.url);
 const visibility = JSON.parse(await readFile(new URL("../public/catalog/display-taxonomy.json", import.meta.url), "utf8")).bySku;
 process.env.VERCEL = "1";
@@ -14,9 +15,10 @@ async function page(path, status = 200) {
  assert.equal(response.status, status, path);
  return response.text();
 }
-const brakes = await page("/results?category=brakes");
-assert.match(brakes, /href="\/product\/HZ-/);
-assert.doesNotMatch(brakes, /לא מצאנו התאמה בקטלוג/);
+const listingCategory = pickVisibleCategory();
+const listing = await page("/results?category=" + listingCategory);
+assert.match(listing, /href="\/product\/HZ-/);
+assert.doesNotMatch(listing, /לא מצאנו התאמה בקטלוג/);
 const search = await page("/results?q=HZ-GEN-00005");
 assert.match(search, /אנטיראסט אדום 4 ליטר/);
 assert.match(await page("/product/HZ-GEN-00005"), /<h1[^>]*>אנטיראסט אדום 4 ליטר<\/h1>/);
@@ -28,4 +30,4 @@ assert.match(missingImage.split("<h1")[0], /data-product-placeholder/);
 // Former general residual SKUs are hidden; source rows remain in chunks.
 await page("/product/HZ-GEN-00023", 404);
 assert.equal(outbound, 0, "Server must not self-fetch a protected or stale catalog");
-console.log("PASS: brakes listing + SKU search + product pages; general residuals hidden; read-only cwd, zero outbound HTTP.");
+console.log("PASS: visible category listing + SKU search + product pages; general residuals hidden; read-only cwd, zero outbound HTTP.");

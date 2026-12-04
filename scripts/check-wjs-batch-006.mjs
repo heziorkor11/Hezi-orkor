@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { isHiddenCategory, isHiddenProduct, assertHiddenCategoryRedirect, assertHiddenProductNotFound } from "./storefront-visibility.mjs";
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 const root=new URL('../',import.meta.url),folder='wjs-batch-006';
@@ -45,9 +46,11 @@ async function page(path){
 const samples={};
 for(const p of meta.products){if(!samples[p.category])samples[p.category]=p;}
 for(const p of Object.values(samples)){
+  if (isHiddenProduct(p.sku)) { await assertHiddenProductNotFound(app, p.sku, 'https://local.invalid'); continue; }
   assert.ok((await page('/product/'+p.sku)).includes(p.image),p.sku+' product page image');
 }
 for(const p of meta.products.slice(0,5)){
+  if (isHiddenProduct(p.sku)) { await assertHiddenProductNotFound(app, p.sku, 'https://local.invalid'); continue; }
   assert.ok((await page('/product/'+p.sku)).includes(p.image),p.sku);
 }
 console.log('PASS WJS batch006: 193 ready code-matched images; 73 needs-review + 3 axle conflicts skipped; no replacements; product pages; readonly/no network');
