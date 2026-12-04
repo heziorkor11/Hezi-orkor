@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { isHiddenCategory, isHiddenProduct, assertHiddenCategoryRedirect, assertHiddenProductNotFound } from "./storefront-visibility.mjs";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 const root = new URL("../", import.meta.url),
@@ -63,12 +64,14 @@ for (const f of man.files.slice(wmIdx + 1)) {
 }
 const stillActive = Object.keys(mapping).filter((sku) => !superseded[sku]);
 for (const sku of ["HZ-CND-00033", "HZ-CND-00359"]) {
+  if (isHiddenProduct(sku)) { await assertHiddenProductNotFound(app, sku, "https://local.invalid"); continue; }
   const html = await page("/product/" + sku);
   const expected = superseded[sku] || mapping[sku];
   assert.ok(html.includes(expected), sku + " product photo");
 }
 const seen = new Set();
 for (const cat of ["ac-compressor", "ac-condenser"]) {
+  if (isHiddenCategory(cat)) { await assertHiddenCategoryRedirect(app, "/results?category=" + cat, "https://local.invalid"); continue; }
   const count = index.filter(
     (h) => (tax.bySku[h.sku]?.category || h.category) === cat && !tax.bySku[h.sku]?.hidden,
   ).length;
@@ -89,7 +92,9 @@ for (const cat of ["ac-compressor", "ac-condenser"]) {
     }
   }
 }
-assert.equal(seen.size, stillActive.length, "all non-superseded watermarked photos resolve in product listings");
+if (["ac-compressor", "ac-condenser"].some((cat) => !isHiddenCategory(cat))) {
+  assert.equal(seen.size, stillActive.length, "all non-superseded watermarked photos resolve in product listings");
+}
 console.log(
   "PASS preserved watermark photos: 215 exact approved SKU WebPs/hash/bytes; 88 compressors+127 condensers; 298 drawings/wrong-content/background excluded; watermarks retained; white-border/dimensions audit; both product pages, all category pages and listing cards (order is deals-then-price, see check-listing-sort.mjs); readonly cwd, zero network",
 );

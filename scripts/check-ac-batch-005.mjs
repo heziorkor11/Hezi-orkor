@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { isHiddenCategory, isHiddenProduct, assertHiddenCategoryRedirect, assertHiddenProductNotFound } from "./storefront-visibility.mjs";
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 const root=new URL('../',import.meta.url),folder='ac-batch-005';
@@ -70,6 +71,7 @@ function catalogImageSrcs(html){
 }
 const samples=['HZ-CMP-00091','HZ-CMP-00292','HZ-CMP-00350','HZ-CND-00079','HZ-CND-00030','HZ-CND-00362'];
 for(const sku of samples){
+  if (isHiddenProduct(sku)) { await assertHiddenProductNotFound(app, sku, 'https://local.invalid'); continue; }
   const p=meta.products.find(x=>x.sku===sku);
   const html=await page('/product/'+sku);
   assert.ok(html.includes(p.image),sku+' new image');

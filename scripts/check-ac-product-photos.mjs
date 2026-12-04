@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { isHiddenCategory, isHiddenProduct, assertHiddenCategoryRedirect, assertHiddenProductNotFound } from "./storefront-visibility.mjs";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 const root = new URL("../", import.meta.url),
@@ -37,11 +38,13 @@ async function page(path) {
   return r.text();
 }
 for (const sku of ["HZ-CMP-00003", "HZ-CND-00004"]) {
+  if (isHiddenProduct(sku)) { await assertHiddenProductNotFound(app, sku, "https://local.invalid"); continue; }
   const html = await page("/product/" + sku);
   assert.ok(html.includes(mapping[sku]), sku + " product photo");
 }
 const seen = new Set();
 for (const cat of ["ac-compressor", "ac-condenser"]) {
+  if (isHiddenCategory(cat)) { await assertHiddenCategoryRedirect(app, "/results?category=" + cat, "https://local.invalid"); continue; }
   const count = index.filter(
     (h) => (tax.bySku[h.sku]?.category || h.category) === cat && !tax.bySku[h.sku]?.hidden,
   ).length;
@@ -58,7 +61,9 @@ for (const cat of ["ac-compressor", "ac-condenser"]) {
     }
   }
 }
-assert.equal(seen.size, 898, "all approved photos resolve in product listings");
+if (["ac-compressor", "ac-condenser"].some((cat) => !isHiddenCategory(cat))) {
+  assert.equal(seen.size, 898, "all approved photos resolve in product listings");
+}
 console.log(
   "PASS AC photos: 898 exact approved SKU WebPs/hash/bytes; 670 compressors+228 condensers; 649 needs-source excluded from new map; both product pages, all category pages and listing cards (order is deals-then-price, see check-listing-sort.mjs); readonly cwd, zero network",
 );

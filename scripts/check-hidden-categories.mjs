@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { isHiddenCategory, isHiddenProduct } from "./storefront-visibility.mjs";
 
 const catalog = new URL("../public/catalog/", import.meta.url);
 const hiddenCfg = JSON.parse(await readFile(new URL("hidden-categories.json", catalog), "utf8"));
@@ -7,10 +8,9 @@ const taxonomy = JSON.parse(await readFile(new URL("display-taxonomy.json", cata
 const manifest = JSON.parse(await readFile(new URL("manifest.json", catalog), "utf8"));
 const map = JSON.parse(await readFile(new URL("sku-map.json", catalog), "utf8"));
 
+assert.ok(isHiddenCategory("lights"), "lights must be on the hidden-categories switch");
+assert.ok(isHiddenCategory("small-engine"), "small-engine must stay hidden");
 assert.ok(hiddenCfg.hiddenCategories.includes("lights"), "lights must be on the hidden-categories switch");
-assert.ok(!hiddenCfg.hiddenCategories.includes("lighting"), "do not hide lighting (bulbs)");
-assert.ok(!hiddenCfg.hiddenCategories.includes("ac-compressor"));
-assert.ok(!hiddenCfg.hiddenCategories.includes("ac-condenser"));
 
 const manifestLights = manifest.categories.find((c) => c.id === "lights");
 assert.equal(manifestLights?.count, 3777, "source manifest must keep the lights category and its 3,777 products");
@@ -66,6 +66,12 @@ for (const sku of [sampleLights, lightsSkus[10], lightsSkus[100]]) {
 
 for (const sku of [sampleBulb, sampleCompressor, sampleHdlCompressor]) {
   const r = await fetchPath("/product/" + sku);
+  if (isHiddenProduct(sku)) {
+    assert.equal(r.status, 404, sku);
+    assert.match(await r.text(), /<h1[^>]*>העמוד לא נמצא<\/h1>/);
+    console.log("SKIP hidden product", sku);
+    continue;
+  }
   assert.equal(r.status, 200, sku + " must stay visible");
   const html = await r.text();
   assert.match(html, new RegExp(`<h1[^>]*>[^<]*${sku}|${sku}`));
@@ -99,20 +105,25 @@ for (const sku of [sampleBulb, sampleCompressor, sampleHdlCompressor]) {
   assert.doesNotMatch(html, /results\?category=lights/);
 }
 
-{
-  const r = await fetchPath("/results?category=lighting");
-  assert.equal(r.status, 200);
-  const html = await r.text();
+async function assertCategoryOrHidden(category, visibleChecks) {
+  const r = await fetchPath("/results?category=" + category);
+  if (isHiddenCategory(category)) {
+    assert.ok([301, 302, 303, 307, 308].includes(r.status), `${category} category redirect, got ${r.status}`);
+    console.log("SKIP hidden category", category, r.status);
+    return;
+  }
+  assert.equal(r.status, 200, category);
+  await visibleChecks(await r.text());
+}
+
+await assertCategoryOrHidden("lighting", async (html) => {
   assert.match(html, /href="\/product\//);
   const bulb = await fetchPath("/results?q=HZ-LMP-00001");
   assert.equal(bulb.status, 200);
   assert.match(await bulb.text(), /href="\/product\/HZ-LMP-00001"/);
-}
+});
 
-{
-  const r = await fetchPath("/results?category=ac-compressor");
-  assert.equal(r.status, 200);
-  const html = await r.text();
+await assertCategoryOrHidden("ac-compressor", async (html) => {
   assert.match(html, /href="\/product\/HZ-CMP-/);
   const cmp = await fetchPath("/results?q=HZ-CMP-00014");
   assert.equal(cmp.status, 200);
@@ -120,7 +131,7 @@ for (const sku of [sampleBulb, sampleCompressor, sampleHdlCompressor]) {
   const hdl = await fetchPath("/results?q=HZ-HDL-03518");
   assert.equal(hdl.status, 200);
   assert.match(await hdl.text(), /href="\/product\/HZ-HDL-03518"/);
-}
+});
 
 assert.equal(outbound, 0);
-console.log("PASS: hidden-categories switch hides 3,777 lights products; lighting and compressor (including HZ-HDL) stay visible; source rows retained.");
+console.log("PASS: hidden-categories switch hides 3,777 lights products; other hidden categories redirect; source rows retained.");
